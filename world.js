@@ -155,8 +155,9 @@
   const faceted = (geo) => { const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals(); return g; };
   const at = (x, z, parent = scene) => { const g = new T.Group(); g.position.set(x, gy(x, z), z); parent.add(g); return g; };
   const sfx = (k) => { try { window.PPFun && window.PPFun.sfx[k](); } catch {} };
-  const tex = (src) => { const t = src instanceof HTMLCanvasElement ? new T.CanvasTexture(src) : new T.Texture(src); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t; };
-  function paint(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; }
+  const tex = (src) => { const t = src instanceof HTMLCanvasElement ? new T.CanvasTexture(src) : new T.Texture(src); t.colorSpace = T.SRGBColorSpace; t.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 8; t.needsUpdate = true; return t; };
+  const HD = touchy ? 2 : 3;   // every painted texture is drawn this many times larger than its design size
+  function paint(w, h, draw) { const c = document.createElement("canvas"); c.width = w * HD; c.height = h * HD; const x = c.getContext("2d"); x.scale(HD, HD); draw(x, w, h); return c; }
   const rr = (x, a, b, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); };
   const stripes = (a, b, n = 8, w = 256, h = 64) => new T.MeshToonMaterial({ gradientMap: (mat("#fff"), ramp), map: tex(paint(w, h, (x) => { for (let k = 0; k < n; k++) { x.fillStyle = k % 2 ? a : b; x.fillRect(k * w / n, 0, w / n + 1, h); } })) });
 
@@ -186,7 +187,7 @@
         for (let i = 0; i < 90; i++) { x.fillStyle = i % 3 ? lite : dark; x.globalAlpha = i % 3 ? 0.9 : 0.35; x.beginPath(); x.arc(g() * 256, g() * 256, 2 + g() * 5, 0, 7); x.fill(); } x.globalAlpha = 1;
       }
     }));
-    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4;
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry);
     return (txs[key] = new T.MeshToonMaterial({ map: t, gradientMap: (mat("#fff"), ramp) }));
   }
   // Batching: every plain-coloured still shape is welded into one big mesh (and one outline mesh), so the island
@@ -413,7 +414,7 @@
     camera = new T.PerspectiveCamera(58, 1, 0.3, 1200);
     hemi = new T.HemisphereLight("#ffffff", "#ffc9e2", 1.55); scene.add(hemi);
     sun = new T.DirectionalLight("#fff3d6", 2.1); sun.castShadow = true;
-    sun.shadow.mapSize.set(touchy ? 1024 : 2048, touchy ? 1024 : 2048);
+    sun.shadow.mapSize.set(touchy ? 2048 : 4096, touchy ? 2048 : 4096);
     Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 52, bottom: -52, near: 1, far: 220 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
     scene.add(sun, sun.target);
     lamp = new T.PointLight("#ffe2a8", 0, 26, 1.6); scene.add(lamp);       // a warm glow that follows you at night
@@ -475,7 +476,7 @@
       x.strokeStyle = "rgba(70,140,110,.42)"; x.lineWidth = 3.5; x.lineCap = "round";
       for (let i = 0; i < 40; i++) { const a = g() * 512, b = g() * 512; x.beginPath(); x.moveTo(a - 7, b); x.lineTo(a - 9, b - 10); x.moveTo(a, b); x.lineTo(a, b - 14); x.moveTo(a + 7, b); x.lineTo(a + 9, b - 10); x.stroke(); }
     }));
-    tufts.wrapS = tufts.wrapT = T.RepeatWrapping; tufts.repeat.set(15, 15); tufts.anisotropy = 8;
+    tufts.wrapS = tufts.wrapT = T.RepeatWrapping; tufts.repeat.set(15, 15);
     const ground = new T.Mesh(land, new T.MeshToonMaterial({ vertexColors: true, map: tufts, gradientMap: (mat("#fff"), ramp) })); ground.receiveShadow = true; scene.add(ground);
 
     // a patch of colour under the plaza and each place, with an inked edge
@@ -1045,7 +1046,7 @@
     n.tx = n.x; n.tz = n.z; n.ch.g.visible = false; npcs.push(n);
     try {
       const meta = await getMeta(id);
-      const im = await pictureFrom(thumbUrl(meta.image, 420)).catch(() => pictureFrom(GATEWAYS[0] + meta.image.replace("ipfs://", "")));
+      const im = await pictureFrom(thumbUrl(meta.image, 900)).catch(() => pictureFrom(GATEWAYS[0] + meta.image.replace("ipfs://", "")));
       const c = cutout(im);
       if (c.cut) dress(n.ch, c.cut, true, id, meta); else dress(n.ch, im, false, id, meta);
       const tag = label(`#${id}`); tag.position.y = 4.9; n.ch.g.add(tag);
@@ -1413,22 +1414,29 @@
   /* =========================================================
      STARTING, STOPPING, RESIZING
      ========================================================= */
-  const cost = { sum: 0, n: 0, avg: 0, lite: false };
+  const cost = { sum: 0, n: 0, avg: 0, lite: false, level: 0, slow: 0, frames: 0, ratio: 1 };
   function resize() {
     if (!renderer) return;
     const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(cost.lite ? 1 : Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    const dpr = devicePixelRatio || 1, want = [touchy ? Math.min(dpr, 3) : Math.min(3, Math.max(2, dpr * 1.5)), Math.min(dpr, 2), Math.min(dpr, 1.5), 1][cost.level];
+    cost.ratio = Math.max(1, Math.min(want, Math.sqrt((touchy ? 5e6 : 9e6) / (w * h))));     // never more than about a 4K picture
+    renderer.setPixelRatio(cost.ratio); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w < h ? 72 : 58; if (cam.dist === 13 || cam.dist === 14.5) cam.dist = w < h ? 14.5 : 13; camera.updateProjectionMatrix();
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    const gap = now - last; if (gap > 0 && gap < 120) { cost.frames++; if (gap > 27) cost.slow++; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; time += dt;
     if (!ride) updatePlayer(dt);
     wander(npcs, dt, 2.6, 62); wander(doopies, dt, 2, 8); updateBall(dt); updateWorld(dt); updateCamera(dt); updatePrompt();
     const t0 = performance.now(); renderer.render(scene, camera);
     // if drawing a frame is heavy on this device, drop the shadows and the extra sharpness
     cost.sum += performance.now() - t0; cost.n++;
-    if (cost.n === 90) { cost.avg = cost.sum / 90; if (cost.avg > 13 && !cost.lite) { cost.lite = true; sun.castShadow = false; renderer.shadowMap.enabled = false; resize(); } cost.sum = cost.n = 0; }
+    if (cost.n === 90) {
+      cost.avg = cost.sum / 90;
+      if ((cost.avg > 13 || (cost.frames > 45 && cost.slow > cost.frames * 0.6)) && cost.level < 3) { cost.level++; if (cost.level === 3) { cost.lite = true; sun.castShadow = false; renderer.shadowMap.enabled = false; } resize(); }
+      cost.sum = cost.n = cost.slow = cost.frames = 0;
+    }
   }
   function setRunning(on) {
     on = on && built && viewOpen && cover.hidden && !document.hidden;
@@ -1454,7 +1462,17 @@
       if (n !== state.id || !state.img) { msg(`Fetching Doodle #${n}…`); await show(n); if (state.id !== n) { msg("Couldn't fetch that Doodle just now. Try again in a moment."); return; } }
       if (!built) {
         msg("Building the island…");
-        if (!T) T = await import(THREE_URL);
+        if (!T) {
+          const ns = await import(THREE_URL), k = touchy ? 1 : 1.3, up = (n, min) => (n >= min ? Math.round(n * k) : n);
+          T = { ...ns,
+            SphereGeometry: class extends ns.SphereGeometry { constructor(r, w = 32, h = 16, ...rest) { super(r, r > 100 ? w : Math.max(14, up(w, 8)), r > 100 ? h : Math.max(10, up(h, 6)), ...rest); } },
+            CylinderGeometry: class extends ns.CylinderGeometry { constructor(a, b, h, seg = 32, ...rest) { super(a, b, h, up(seg, 8), ...rest); } },
+            ConeGeometry: class extends ns.ConeGeometry { constructor(r, h, seg = 32, ...rest) { super(r, h, up(seg, 10), ...rest); } },
+            CapsuleGeometry: class extends ns.CapsuleGeometry { constructor(r, l, cap = 4, seg = 8) { super(r, l, up(cap, 4), up(seg, 8)); } },
+            TorusGeometry: class extends ns.TorusGeometry { constructor(r, t, rs = 12, ts = 48, arc) { super(r, t, up(rs, 6), up(ts, 12), arc); } },
+            CircleGeometry: class extends ns.CircleGeometry { constructor(r, seg = 32, ...rest) { super(r, up(seg, 16), ...rest); } },
+          };
+        }
         try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
         catch { msg("This browser can't show 3D graphics, so the island can't open here."); return; }
         build(); resize();
