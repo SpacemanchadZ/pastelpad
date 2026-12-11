@@ -435,6 +435,16 @@
     $("gMsg").textContent = "";
     $("gStreak").textContent = `Streak ${game.streak}`; $("gBest").textContent = `Best ${game.best}`;
   }
+  // how far apart the two were in rarity, said plainly
+  function gapText(gap) {
+    const pct = Math.round((gap / R.n) * 100);
+    const n = gap.toLocaleString(), word = gap === 1 ? "rank" : "ranks";
+    const [cls, say] = gap <= 100 ? ["razor", `Razor close: just ${n} ${word} apart!`]
+      : gap <= 500 ? ["close", `Close one: ${n} ${word} apart.`]
+      : gap <= 2000 ? ["mid", `${n} ranks apart.`]
+      : ["far", `Not close: ${n} ranks apart (${pct}% of the collection).`];
+    return `<span class="gap gap-${cls}">${say}</span>`;
+  }
   function guess(side) {
     if (game.locked) return; game.locked = true;
     const ra = rankOf(game.a), rb = rankOf(game.b);
@@ -446,19 +456,20 @@
     A.disabled = B.disabled = true;
     const rarer = ra <= rb ? A : B;
     rarer.classList.add("right");
+    const gapLine = gapText(Math.abs(ra - rb));
     if (ok) {
       game.streak++; sfx.right();
       if (game.streak > game.best) { game.best = game.streak; store("pastelpad.best", game.best); }
-      $("gMsg").textContent = pickBy(["Nice eye!", "Correct!", "You know your Doodles.", "Spot on!", "Rarity radar: on."], game.streak);
+      $("gMsg").innerHTML = `${pickBy(["Nice eye!", "Correct!", "You know your Doodles.", "Spot on!", "Rarity radar: on."], game.streak)}${gapLine}`;
       if (game.streak % 5 === 0) { burstAt(gEl, 90); sfx.fanfare(); }
       if (game.streak >= 5) unlock("hl5");
       if (game.streak >= 10) unlock("hl10");
       $("gStreak").textContent = `Streak ${game.streak}`; $("gBest").textContent = `Best ${game.best}`;
-      setTimeout(nextRound, 1300);
+      setTimeout(nextRound, 2200);
     } else {
       (side === "a" ? A : B).classList.add("wrong"); sfx.wrong();
       const final = game.streak; game.streak = 0;
-      $("gMsg").innerHTML = `<span class="game-over">Not quite. Your streak was <b>${final}</b>. <button class="btn" type="button" id="again">Play again</button></span>`;
+      $("gMsg").innerHTML = `<span class="game-over">Not quite. Your streak was <b>${final}</b>. <button class="btn" type="button" id="again">Play again</button></span>${gapLine}`;
       $("again").onclick = () => nextRound();
       $("gStreak").textContent = "Streak 0";
     }

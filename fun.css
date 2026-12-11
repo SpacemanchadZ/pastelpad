@@ -115,3 +115,8 @@ canvas.dragging { cursor: grabbing; }
 .tile small { font-weight: 800; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tile .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tier); margin-right: 4px; vertical-align: middle; }
 .more-row { display: flex; justify-content: center; }
+
+/* Higher or Lower: how far apart the two ranks were */
+.game-msg .gap { display: block; margin-top: 6px; font-size: .92em; font-weight: 700; color: var(--muted); }
+.game-msg .gap-razor { color: #d6336c; }
+.game-msg .gap-close { color: #e8590c; }
