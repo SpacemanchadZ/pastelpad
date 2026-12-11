@@ -145,7 +145,10 @@
       return [name, v];
     });
     el.hidden = false;
-    el.innerHTML = `
+    const title = `The ${adj} ${noun}`, sign = pick(P.signs, seed, "sign"), quote = pick(P.quotes, seed, "quote");
+    const superpower = rarest ? `Turning heads with that ${String(rarest.value).toLowerCase()} ${rarest.trait_type}` : "Being one of a kind";
+    el.innerHTML = `${window.PPCard ? window.PPCard.html : ""}
+      <div class="pcard-text">
       <p class="pkicker">Personality card</p>
       <h2 class="ptitle">The ${esc(adj)} ${esc(noun)}</h2>
       <div class="pmeta">
@@ -160,7 +163,12 @@
         ${FIELDS.map(([label, k]) => `<div><dt>${label}</dt><dd>${esc(pick(P[k], seed, k))}</dd></div>`).join("")}
       </dl>
       <p class="quote">“${esc(pick(P.quotes, seed, "quote"))}”</p>
-      <p class="pcount">One of more than ${bigWords(TOTAL)} possible personalities</p>`;
+      <p class="pcount">One of more than ${bigWords(TOTAL)} possible personalities</p>
+      </div>`;
+    // the same personality, drawn as a picture with the Doodle in it (card.js)
+    if (window.PPCard) window.PPCard.render({ id: state.id, seed: hash(seed), title, sign, quote, superpower, stats,
+      facts: [["Superpower", superpower], ...FIELDS.map(([label, k]) => [label, pick(P[k], seed, k)])],
+      tier, tierColor: rk != null ? tierOf(rk).color : null, rank: rk, vibe: tier ? P.vibes[tier] : "" });
   }
   function traitCountSafe(a) { try { return traitCount(a.trait_type, a.value); } catch { return null; } }
 
@@ -429,7 +437,7 @@
     el.classList.remove("right", "wrong"); el.disabled = false;
     el.querySelector(".pid").textContent = `#${id}`; el.querySelector(".prank").textContent = "Rank ?";
     const img = el.querySelector("img"); img.removeAttribute("src"); img.alt = `Doodle #${id}`;
-    getMeta(id).then((m) => { if (el.dataset.id === String(id)) setDoodleImg(img, m); }).catch(() => {});
+    getMeta(id).then((m) => { if (el.dataset.id === String(id)) setDoodleThumb(img, m, 480); }).catch(() => {});
     el.dataset.id = id;
   }
   function nextRound() {

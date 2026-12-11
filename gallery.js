@@ -2,7 +2,7 @@
    · Doopies (Solana): look up any Doopie, see its rank, rarity and traits, browse by trait.
    · Space Doodles: the spaceship that belongs to each Doodle number, with its stats.
    · Certified Viral: the Doodles video art drops. Just for watching, no ranks.
-   Uses globals from the main script: state, show, $, GATEWAYS, TIERS, CHIP_COLORS, load, store, toast. */
+   Uses globals from the main script: state, show, $, GATEWAYS, thumbUrl, TIERS, CHIP_COLORS, load, store, toast. */
 (() => {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const cap = (s) => String(s).replace(/^./, (c) => c.toUpperCase());
@@ -18,9 +18,11 @@
     return [AR + uri];
   }
   // Point an <img> or <video> at a file, moving on to the next server if one fails
-  function setMedia(el, uri, i = 0) {
+  // thumb: a width in pixels asks for a small quick copy first (only possible for ipfs:// pictures)
+  function setMedia(el, uri, i = 0, thumb = 0) {
     const urls = mediaUrls(uri);
-    el.onerror = () => { if (i + 1 < urls.length) setMedia(el, uri, i + 1); else el.classList.add("failed"); };
+    if (thumb && uri.startsWith("ipfs://")) urls.unshift(thumbUrl(uri, thumb));
+    el.onerror = () => { if (i + 1 < urls.length) setMedia(el, uri, i + 1, thumb); else el.classList.add("failed"); };
     el.src = urls[i];
   }
 
@@ -45,12 +47,21 @@
     document.querySelectorAll("#views video").forEach((v) => { if (!v.closest(`#${PANELS.find((p) => p.k === k).el}`)) v.pause(); });
     if (!galleryOpen) return;
     if (!started[k]) { started[k] = true; ({ doopies: startDoopies, space: startSpace, viral: startViral })[k](); }
+    else if (k === "viral") resumeViral();
   }
   document.addEventListener("pp:view", (e) => {
     galleryOpen = e.detail.view === "gallery";
-    if (galleryOpen) openPanel(panel);
+    if (galleryOpen) { openPanel(panel); if (panel === "viral") resumeViral(); }
     else document.querySelectorAll('[data-view="gallery"] video').forEach((v) => v.pause());
   });
+
+  // Coming back to the videos: start the ones that are on screen again
+  function resumeViral() {
+    document.querySelectorAll("#viralGrid video").forEach((v) => {
+      const r = v.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight && v.dataset.started) v.play().catch(() => {});
+    });
+  }
 
   /* =========================================================
      DOOPIES  (data file is big, so it only loads when needed)
@@ -65,6 +76,7 @@
     document.head.appendChild(s);
   }));
   window.PPDoopieImg = (img, D, i) => setMedia(img, D.img[i]);
+  window.PPDoopieUrl = (D, i) => mediaUrls(D.img[i])[0];
 
   function startDoopies() {
     const el = $("galDoopies");
@@ -358,7 +370,7 @@
         b.onclick = () => showShip(id, { scroll: true });
         grid.appendChild(b);
         spaceMeta(id).then((m) => {
-          setMedia(b.querySelector("img"), m.image);
+          setMedia(b.querySelector("img"), m.image, 0, 360);
           const ship = (m.attributes || []).find((a) => a.trait_type === "spaceship");
           if (ship) b.querySelector("small").textContent = ship.value;
         }).catch(() => {});
@@ -398,28 +410,41 @@
     const el = $("galViral");
     el.innerHTML = `
       <section class="card viral">
-        <div class="title-row"><h2>Certified Viral</h2><span class="hint">Doodles video art · ${VIRAL.length} pieces · tap one to watch</span></div>
+        <div class="title-row"><h2>Certified Viral</h2><span class="hint">Doodles video art · ${VIRAL.length} pieces · tap a video for sound</span></div>
         <div class="viral-grid" id="viralGrid"></div>
       </section>`;
     const grid = $("viralGrid");
+    // Videos play (silently) while they're on screen and pause when scrolled away
+    const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const video = en.target;
+        if (en.isIntersecting && galleryOpen && panel === "viral") {
+          if (!video.dataset.started) { video.dataset.started = "1"; setMedia(video, video.dataset.uri); }
+          video.play().catch(() => {});
+        } else video.pause();
+      });
+    }, { threshold: 0.35 }) : null;
+    const setSound = (video, on) => {
+      grid.querySelectorAll("video").forEach((o) => { o.muted = o !== video || !on; o.closest(".viral-card").querySelector(".viral-sound").textContent = !o.muted ? "🔊 Sound on" : "🔇 Tap for sound"; });
+    };
     VIRAL.forEach((v) => {
       const card = document.createElement("article");
       card.className = "viral-card";
       card.innerHTML = `
         <div class="viral-media">
-          <button type="button" class="viral-play" aria-label="Play ${esc(v.name)}"><img alt="" loading="lazy"><span aria-hidden="true">▶</span></button>
+          <video muted loop playsinline preload="none" aria-label="${esc(v.name)}"></video>
+          <button type="button" class="viral-sound">🔇 Tap for sound</button>
         </div>
         <div class="viral-info"><b>${esc(v.name)}</b>
-          <a href="https://opensea.io/item/base/${VIRAL_CONTRACT}/${v.id}" target="_blank" rel="noopener">OpenSea ↗</a></div>`;
-      setMedia(card.querySelector("img"), v.img);
-      card.querySelector(".viral-play").onclick = () => {
-        grid.querySelectorAll("video").forEach((o) => o.pause());
-        const media = card.querySelector(".viral-media");
-        media.innerHTML = `<video autoplay loop playsinline controls aria-label="${esc(v.name)}"></video>`;
-        const video = media.querySelector("video"); video.poster = mediaUrls(v.img)[0]; setMedia(video, v.vid);
-        video.addEventListener("play", () => grid.querySelectorAll("video").forEach((o) => { if (o !== video) o.pause(); }));
-      };
+          <span><button type="button" class="viral-full">Full screen</button>
+          <a href="https://opensea.io/item/base/${VIRAL_CONTRACT}/${v.id}" target="_blank" rel="noopener">OpenSea ↗</a></span></div>`;
+      const video = card.querySelector("video");
+      video.poster = thumbUrl(v.img, 560); video.dataset.uri = v.vid;
+      const toggle = () => { if (!video.dataset.started) { video.dataset.started = "1"; setMedia(video, v.vid); } setSound(video, video.muted); video.play().catch(() => {}); };
+      video.onclick = toggle; card.querySelector(".viral-sound").onclick = toggle;
+      card.querySelector(".viral-full").onclick = () => { const f = video.requestFullscreen || video.webkitEnterFullscreen || video.webkitRequestFullscreen; if (f) f.call(video); };
       grid.appendChild(card);
+      if (io) io.observe(video); else { video.controls = true; video.preload = "metadata"; setMedia(video, v.vid); }
     });
   }
 

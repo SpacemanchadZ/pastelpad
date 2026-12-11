@@ -126,7 +126,7 @@
       if (!en.isIntersecting) return;
       io.unobserve(en.target);
       const id = Number(en.target.dataset.id), img = en.target.querySelector("img");
-      getMeta(id).then((m) => { setDoodleImg(img, m); }).catch(() => {});
+      getMeta(id).then((m) => { setDoodleThumb(img, m, 300); }).catch(() => {});
     });
   }, { rootMargin: "200px" }) : null;
 
@@ -140,7 +140,7 @@
       b.innerHTML = `<img alt="Doodle #${id}" loading="lazy"><b>#${id}</b><small><span class="dot" style="--tier:${t.color}"></span>Rank ${rk.toLocaleString()}</small>`;
       b.onclick = () => { show(id); window.PPGo && window.PPGo("home"); };
       grid.appendChild(b);
-      if (io) io.observe(b); else getMeta(id).then((m) => { setDoodleImg(b.querySelector("img"), m); }).catch(() => {});
+      if (io) io.observe(b); else getMeta(id).then((m) => { setDoodleThumb(b.querySelector("img"), m, 300); }).catch(() => {});
     });
     ex.shown = Math.min(ex.ids.length, ex.shown + PAGE);
     $("exMore").hidden = ex.shown >= ex.ids.length;

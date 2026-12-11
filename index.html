@@ -17,7 +17,7 @@
 <meta name="twitter:description" content="Look up your Doodle, dress it up and hang out in cozy rooms.">
 <meta name="twitter:image" content="https://pastelpad.com/og-image.png?v=9369">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fun.css?v=1796957953">
+<link rel="stylesheet" href="fun.css?v=1797004170">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@400;600;800&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap">
@@ -167,7 +167,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 2px solid var(--lin
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <link rel="stylesheet" href="bold.css?v=1795036431">
-<link rel="stylesheet" href="gallery.css?v=1797003194">
+<link rel="stylesheet" href="gallery.css?v=1797004170">
 </head>
 <body>
 <div class="wrap">
@@ -376,7 +376,8 @@ footer { color: var(--muted); font-size: .85rem; border-top: 2px solid var(--lin
 <script>
 const CONTRACT = "0x8a90cab2b38dba80c64b7734e58ee1db38b8992e";
 const META_CID = "QmPMc4tcBsMqLRuCQtPmPe84bpSjrC3Ky7t3JWuHXYB4aS";
-const GATEWAYS = ["https://ipfs.raribleuserdata.com/ipfs/", "https://ipfs.filebase.io/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://4everland.io/ipfs/"];
+// Fastest servers first; the first two are tried at the same time for Doodle details
+const GATEWAYS = ["https://ipfs.filebase.io/ipfs/", "https://ipfs.raribleuserdata.com/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://4everland.io/ipfs/"];
 const MAX_ID = 9999;
 
 const COLORS = ["#ffc8e1", "#c9e4ff", "#c6f2dc", "#fff1b8", "#e2d6ff", "#ffd9c2", "#2b2540", "#ffffff"];
@@ -399,7 +400,11 @@ let shelf = load("pastelpad.shelf", load("doodleden.shelf", []));
 const ipfsPath = (uri) => uri.replace(/^ipfs:\/\//, "");
 async function fetchFromGateways(path, as) {
   let lastErr;
-  for (const g of GATEWAYS) {
+  if (as === "json" && Promise.any) {
+    // ask the two fastest servers at once and take whichever answers first
+    try { return await Promise.any(GATEWAYS.slice(0, 2).map((g) => fetch(g + path).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }))); } catch (e) { lastErr = e; }
+  }
+  for (const g of (as === "json" && Promise.any ? GATEWAYS.slice(2) : GATEWAYS)) {
     try {
       const r = await fetch(g + path);
       if (!r.ok) throw new Error(r.status);
@@ -420,6 +425,16 @@ function setDoodleImg(img, meta, gw = 0) {
   img.classList.add("dimg");
   img.onerror = () => { if (gw + 1 < GATEWAYS.length) setDoodleImg(img, meta, gw + 1); else img.classList.add("failed"); };
   img.src = imageUrl(meta, gw);
+}
+// Small, quick copy of a picture for grids and games (a few KB instead of the full file).
+// If the thumbnail service can't be reached, the full picture is used instead.
+function thumbUrl(ipfsUri, w = 360) {
+  return `https://wsrv.nl/?url=${encodeURIComponent(GATEWAYS[0].replace(/^https:\/\//, "") + ipfsPath(ipfsUri))}&w=${w}&output=webp`;
+}
+function setDoodleThumb(img, meta, w = 360) {
+  img.classList.add("dimg");
+  img.onerror = () => setDoodleImg(img, meta);
+  img.src = thumbUrl(meta.image, w);
 }
 function loadImage(meta) {
   return new Promise((resolve, reject) => {
@@ -847,15 +862,16 @@ if (/^\d+$/.test(start)) show(start); else if (Number.isInteger(mine)) show(mine
 if (document.fonts) document.fonts.ready.then(draw);
 </script>
 <script src="personality.js?v=1795036431"></script>
-<script src="fun.js?v=1797003194"></script>
+<script src="card.js?v=1797004170"></script>
+<script src="fun.js?v=1797004170"></script>
 <script src="leaderboard.js?v=1796958504"></script>
-<script src="explore.js?v=1795036431"></script>
+<script src="explore.js?v=1797004170"></script>
 <script src="hero.js?v=1795036431"></script>
 <script src="music.js?v=1796961471"></script>
 <script src="scenes.js?v=1796961471"></script>
 <script src="rooms.js?v=1796961471"></script>
-<script src="gallery.js?v=1797003194"></script>
-<script src="games.js?v=1797003194"></script>
+<script src="gallery.js?v=1797004170"></script>
+<script src="games.js?v=1797004170"></script>
 <script src="nav.js?v=1797003194"></script>
 </body>
 </html>
