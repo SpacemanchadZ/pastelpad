@@ -1,5 +1,5 @@
 /* Pastel Pad — tabs. One section shows at a time:
-   My Doodle · Studio · Rooms · Explore · Gallery · Play.
+   My Doodle · Studio · Rooms · Explore · Gallery · World · Play.
    Top bar on desktop, app-style bottom bar on phones.
    Uses globals from the main script: state, draw, rankOf, tierOf, $. */
 (() => {
@@ -9,6 +9,7 @@
     { k: "rooms", label: "Rooms", icon: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>' },
     { k: "explore", label: "Explore", icon: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
     { k: "gallery", label: "Gallery", icon: '<circle cx="12" cy="12" r="5"/><path d="M4.5 16.5c-2-3 13-12 15-9s-13 12-15 9z"/>' },
+    { k: "world", label: "World", icon: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>' },
     { k: "play", label: "Play", icon: '<rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="13.5" r="1" fill="currentColor"/>' },
   ];
   const nav = $("tabsNav");
