@@ -48,3 +48,7 @@ button.world-pill:hover { background: #fff3fa; }
 @media (min-width: 761px) and (max-width: 1360px) { .tabs-nav { gap: 2px; } .tab { padding: 8px 8px; gap: 5px; font-size: .84rem; } }
 @media (min-width: 761px) and (max-width: 1180px) { .tab svg { display: none; } }
 @media (min-width: 761px) and (max-width: 960px) { .tab { padding: 7px 6px; font-size: .78rem; } .topbar .wordmark { font-size: 1.1rem; } }
+
+/* finishing layer over the 3D picture: paper grain and a soft darkening toward the corners, like a printed frame of animation */
+.world-fx { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(43, 37, 64, 0) 58%, rgba(43, 37, 64, .2) 100%); }
+.world-fx::after { content: ""; position: absolute; inset: 0; background-image: var(--grain); background-size: 160px 160px; mix-blend-mode: multiply; opacity: .1; }
