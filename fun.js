@@ -469,6 +469,7 @@
     } else {
       (side === "a" ? A : B).classList.add("wrong"); sfx.wrong();
       const final = game.streak; game.streak = 0;
+      document.dispatchEvent(new CustomEvent("pp:gameover", { detail: { streak: final } }));
       $("gMsg").innerHTML = `<span class="game-over">Not quite. Your streak was <b>${final}</b>. <button class="btn" type="button" id="again">Play again</button></span>${gapLine}`;
       $("again").onclick = () => nextRound();
       $("gStreak").textContent = "Streak 0";

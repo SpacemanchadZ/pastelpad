@@ -120,3 +120,21 @@ canvas.dragging { cursor: grabbing; }
 .game-msg .gap { display: block; margin-top: 6px; font-size: .92em; font-weight: 700; color: var(--muted); }
 .game-msg .gap-razor { color: #d6336c; }
 .game-msg .gap-close { color: #e8590c; }
+
+/* Leaderboard beside the game */
+.play-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .play-row { grid-template-columns: minmax(0, 1fr); } }
+.leaders { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
+.leaders .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.leaders h2 { margin: 0; font-size: 1.4rem; }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lb-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; background: var(--bg); border: 2px solid var(--line); font-weight: 700; }
+.lb-list li.me { border-color: var(--accent); }
+.lb-pos { text-align: center; font-variant-numeric: tabular-nums; }
+.lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-score { font: 800 1.1rem var(--display); font-variant-numeric: tabular-nums; }
+.lb-save { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--butter); color: #2b2540; }
+.lb-save p { margin: 0; }
+.lb-row { display: flex; gap: 8px; }
+.lb-row input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 12px; border: 2px solid #2b2540; background: #fff; color: #2b2540; }
+.lb-save .link { justify-self: start; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; }
