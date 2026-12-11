@@ -167,6 +167,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 2px solid var(--lin
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <link rel="stylesheet" href="bold.css?v=1795036431">
+<link rel="stylesheet" href="gallery.css?v=1797003194">
 </head>
 <body>
 <div class="wrap">
@@ -251,6 +252,7 @@ footer { color: var(--muted); font-size: .85rem; border-top: 2px solid var(--lin
         <div class="traits" id="traits"></div>
         <div class="links">
           <a id="osLink" href="#" target="_blank" rel="noopener">View on OpenSea ↗</a>
+          <a id="spaceLink" href="#">See its Space Doodle 🚀</a>
         </div>
       </div>
     </div>
@@ -343,12 +345,21 @@ footer { color: var(--muted); font-size: .85rem; border-top: 2px solid var(--lin
     <section class="card explore" id="explore" aria-label="Trait explorer"></section>
   </section>
 
-  <!-- 5. PLAY: game, stamps, badges -->
+  <!-- 5. GALLERY: Doopies, Space Doodles, Certified Viral -->
+  <section class="view" data-view="gallery" aria-label="Gallery" hidden>
+    <div class="gal-switch" id="galSwitch" role="group" aria-label="Collection"></div>
+    <div class="gal-panel" id="galDoopies"></div>
+    <div class="gal-panel" id="galSpace" hidden></div>
+    <div class="gal-panel" id="galViral" hidden></div>
+  </section>
+
+  <!-- 6. PLAY: games, stamps, badges -->
   <section class="view" data-view="play" aria-label="Play" hidden>
     <div class="play-row">
       <section class="card game" id="game" aria-label="Higher or Lower"></section>
       <aside class="card leaders" id="leaders" aria-label="Leaderboard"></aside>
     </div>
+    <section class="card arcade" id="arcade" aria-label="More games"></section>
     <section class="card badges" id="badges" aria-label="Stamps and badges"></section>
   </section>
 
@@ -675,12 +686,9 @@ function drawWallpaper(ctx, w, h) {
     ctx.font = FONT(800, w * .085); ctx.fillStyle = ink;
     ctx.fillText(state.caption, w / 2, h * .32);
   }
-  ctx.font = BODYFONT(800, w * .03); ctx.fillStyle = ink; ctx.globalAlpha = .55;
-  ctx.fillText("#" + state.id, w / 2, state.caption ? h * .352 : h * .34);
-  ctx.globalAlpha = 1;
 }
 
-/* ---------- banner: Doodle on the right, name in the middle, avatar corner left clear ---------- */
+/* ---------- banner: Doodle on the right, caption in the middle, avatar corner left clear ---------- */
 function drawBanner(ctx, w, h) {
   const base = baseColor(), ink = inkFor(base);
   paintBackdrop(ctx, w, h);
@@ -690,12 +698,8 @@ function drawBanner(ctx, w, h) {
 
   const tx = w * .34;
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = ink;
-  const brk = rankOf(state.id);
-  ctx.font = BODYFONT(800, h * .05); ctx.globalAlpha = .6;
-  ctx.fillText("DOODLE" + (brk != null ? "  ·  RANK " + brk.toLocaleString() : ""), tx, h * .3);
-  ctx.globalAlpha = 1;
-  ctx.font = FONT(800, h * .3); ctx.fillText("#" + state.id, tx - h * .012, h * .6);
-  if (state.caption) { ctx.font = FONT(800, h * .09); ctx.globalAlpha = .85; ctx.fillText(state.caption, tx, h * .76); ctx.globalAlpha = 1; }
+  // No number or rank on the banner: just the caption, if there is one
+  if (state.caption) { ctx.textBaseline = "middle"; ctx.font = FONT(800, h * .16); ctx.fillText(state.caption, tx, h * .5, w * .3); }
 
   const sp = isDark(base) ? "#fff1b8" : "#ffffff";
   [[w * .63, h * .22, h * .045], [w * .96, h * .2, h * .035], [w * .3, h * .2, h * .025]].forEach(([x, y, r]) => sparkle(ctx, x, y, r, sp));
@@ -843,13 +847,15 @@ if (/^\d+$/.test(start)) show(start); else if (Number.isInteger(mine)) show(mine
 if (document.fonts) document.fonts.ready.then(draw);
 </script>
 <script src="personality.js?v=1795036431"></script>
-<script src="fun.js?v=1796957953"></script>
+<script src="fun.js?v=1797003194"></script>
 <script src="leaderboard.js?v=1796958504"></script>
 <script src="explore.js?v=1795036431"></script>
 <script src="hero.js?v=1795036431"></script>
 <script src="music.js?v=1796961471"></script>
 <script src="scenes.js?v=1796961471"></script>
 <script src="rooms.js?v=1796961471"></script>
-<script src="nav.js?v=1795036431"></script>
+<script src="gallery.js?v=1797003194"></script>
+<script src="games.js?v=1797003194"></script>
+<script src="nav.js?v=1797003194"></script>
 </body>
 </html>

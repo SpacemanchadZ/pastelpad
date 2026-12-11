@@ -344,6 +344,9 @@
     { k: "download", icon: "💾", name: "Keeper", desc: "Download a picture" },
     { k: "hl5", icon: "👀", name: "Sharp Eye", desc: "Get 5 in a row in Higher or Lower" },
     { k: "hl10", icon: "🧠", name: "Rarity Expert", desc: "Get 10 in a row in Higher or Lower" },
+    { k: "mem", icon: "🃏", name: "Matchmaker", desc: "Finish a game of Memory Match" },
+    { k: "scr", icon: "🧩", name: "Puzzler", desc: "Solve a Scramble puzzle" },
+    { k: "doop5", icon: "🐾", name: "Doopie Whisperer", desc: "Get 5 in a row in Name That Doopie" },
     { k: "day3", icon: "🔥", name: "3-Day Streak", desc: "Check the Doodle of the Day 3 days in a row", goal: 3, count: () => streakNow() },
     { k: "day7", icon: "⚡", name: "7-Day Streak", desc: "7 days in a row", goal: 7, count: () => streakNow() },
     { k: "day30", icon: "👑", name: "30-Day Streak", desc: "30 days in a row", goal: 30, count: () => streakNow() },
@@ -510,4 +513,6 @@
 
   if (state.meta) renderPersona();
   renderBadges(); renderGameShell();
+  // shared with the extra mini games (games.js)
+  window.PPFun = { sfx, burstAt, unlock };
 })();

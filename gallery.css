@@ -1,0 +1,92 @@
+/* Pastel Pad — Gallery tab (Doopies, Space Doodles, Certified Viral) and the extra mini games. */
+
+/* ---------- Gallery ---------- */
+[data-view="gallery"] { display: grid; gap: 24px; }
+.gal-switch { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.gal-switch .chip { font-size: 1rem; padding: 8px 18px; }
+.gal-panel { display: grid; gap: 24px; min-width: 0; }
+.gal-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+@media (max-width: 820px) { .gal-stage { grid-template-columns: minmax(0, 1fr); } }
+.gal-stage .doodle-frame img, .gal-stage .doodle-frame video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--p-lilac, #e2d6ff); }
+.gal-stage .doodle-actions:empty { display: none; }
+.gal-browse .tabs .chip { text-transform: none; }
+.gal-browse .val { text-transform: none; }
+.gal-stage .trait b { text-transform: none; }
+.space-card .doodle-frame video { background: #17142a; }
+
+/* Space Doodle pilot stats */
+.stats { display: grid; gap: 10px; }
+.stat { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; font-weight: 700; }
+.stat b { font: 800 1.05rem var(--display); font-variant-numeric: tabular-nums; }
+.stat b small { font-weight: 700; opacity: .6; }
+.stat .meter { grid-column: 1 / -1; background: #ffffffb3; border: 2px solid var(--outline, #2b2540); height: 14px; }
+.fleet { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.fleet .tile small { text-transform: capitalize; }
+
+/* Certified Viral */
+.viral { background: var(--p-peach, #ffd9c2); }
+.viral-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.viral-card { display: grid; gap: 8px; min-width: 0; }
+.viral-media { border: 3px solid var(--outline, #2b2540); border-radius: 18px; overflow: hidden; background: #17142a; box-shadow: 4px 4px 0 var(--shadow, #2b2540); aspect-ratio: 1; }
+.viral-media video, .viral-play, .viral-play img { display: block; width: 100%; height: 100%; }
+.viral-media video, .viral-play img { object-fit: cover; }
+.viral-play { position: relative; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.viral-play img { color: transparent; }
+.viral-play span { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #2b2540; border: 3px solid #2b2540; font-size: 1.5rem; padding-left: 4px; box-shadow: 3px 3px 0 #2b2540; transition: transform .15s; }
+.viral-play:hover span { transform: scale(1.1); }
+.viral-info { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.viral-info b { font: 800 1.05rem var(--display); }
+.viral-info a { color: var(--accent); font-weight: 800; text-decoration: none; white-space: nowrap; font-size: .9rem; }
+.viral-info a:hover { text-decoration: underline; }
+
+/* ---------- More games ---------- */
+.arcade { background: var(--p-mint, #c6f2dc); }
+.arcade-body { display: grid; gap: 14px; min-width: 0; }
+.arcade-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* Memory Match */
+.memory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 560px; width: 100%; margin-inline: auto; }
+.mcard { position: relative; aspect-ratio: 1; padding: 0; border: 3px solid var(--outline, #2b2540); border-radius: 16px; overflow: hidden; cursor: pointer;
+  background: var(--pop, #7b5cff); box-shadow: 4px 4px 0 var(--shadow, #2b2540); transition: transform .15s; }
+.mcard:hover:not(.up) { transform: translateY(-3px) rotate(-2deg); }
+.mcard img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; color: transparent; background: #fff; transition: opacity .2s; }
+.mcard .mback { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 800 2rem var(--display); transition: opacity .2s; }
+.mcard.up { cursor: default; }
+.mcard.up img { opacity: 1; }
+.mcard.up .mback { opacity: 0; }
+.mcard.done { border-color: #1f9f74; box-shadow: 4px 4px 0 #1f9f74; }
+
+/* Scramble */
+.scramble-row { display: grid; grid-template-columns: minmax(0, 460px) minmax(150px, 220px); gap: 20px; justify-content: center; align-items: start; }
+@media (max-width: 640px) { .scramble-row { grid-template-columns: minmax(0, 1fr); } }
+.scramble { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; padding: 4px; border: 3px solid var(--outline, #2b2540); border-radius: 18px;
+  background: #2b2540; box-shadow: 5px 5px 0 var(--shadow, #2b2540); overflow: hidden; }
+.stile { aspect-ratio: 1; border: 0; padding: 0; border-radius: 8px; cursor: pointer; background-color: #fff; background-repeat: no-repeat; transition: transform .12s, box-shadow .12s; }
+.stile:hover:not(:disabled) { transform: scale(.96); }
+.stile.sel { box-shadow: 0 0 0 4px var(--pop, #7b5cff) inset, 0 0 0 7px #fff inset; transform: scale(.94); }
+.scramble.solved { gap: 0; padding: 0; }
+.scramble.solved .stile { border-radius: 0; cursor: default; }
+.scramble-side { display: grid; gap: 10px; justify-items: start; }
+.scramble-goal { width: 100%; max-width: 160px; aspect-ratio: 1; object-fit: cover; border: 3px solid var(--outline, #2b2540); border-radius: 14px; background: #fff; }
+
+/* Name That Doopie */
+.doopie-quiz { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 280px); gap: 20px; justify-content: center; align-items: center; }
+@media (max-width: 640px) { .doopie-quiz { grid-template-columns: minmax(0, 1fr); } .doopie-quiz .doodle-frame { max-width: 300px; margin-inline: auto; width: 100%; } }
+.doopie-quiz .doodle-frame img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.doopie-opts { display: grid; gap: 10px; }
+.doopie-opts .btn { width: 100%; font-size: 1.05rem; }
+.doopie-opts .btn.right { background: #c6f2dc !important; border-color: #1f9f74 !important; }
+.doopie-opts .btn.wrong { background: #ffd0dc !important; border-color: #e0446f !important; }
+.doopie-opts .btn:disabled { cursor: default; transform: none; }
+.arcade .game-msg { text-align: center; }
+.arcade .game-over { justify-content: center; }
+
+/* ---------- header: make room for the sixth tab ---------- */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .topbar { gap: 10px; }
+  .tabs-nav { gap: 2px; }
+  .tab { padding: 8px 9px; gap: 5px; font-size: .86rem; }
+}
+@media (min-width: 761px) and (max-width: 1080px) { .tab svg { display: none; } .tab { padding: 8px 10px; } }
+@media (min-width: 761px) and (max-width: 900px) { .topbar .wordmark { font-size: 1.2rem; } .topbar .logo { width: 38px; height: 38px; } .tab { padding: 7px 8px; font-size: .82rem; } }
