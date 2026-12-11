@@ -1,9 +1,9 @@
 /* Pastel Pad — personality card as a picture.
-   Draws your Doodle and its personality onto one card (1080 × 1440, a tall 3:4 picture that posts show without cropping)
+   Draws your Doodle and its personality onto one card (1080 × 1480, a tall picture close to 3:4)
    that you can save, share or post. fun.js works out the personality and calls PPCard.render().
    Uses globals from the main script: state, $, FONT, BODYFONT, sparkle, toast, emit, load, store. */
 (() => {
-  const W = 1080, H = 1440, INK = "#2b2540";
+  const W = 1080, H = 1480, INK = "#2b2540";
   const THEMES = [
     ["#ffc8e1", "#c9e4ff"], ["#c6f2dc", "#fff1b8"], ["#e2d6ff", "#ffc8e1"],
     ["#fff1b8", "#ffd9c2"], ["#c9e4ff", "#c6f2dc"], ["#ffd9c2", "#e2d6ff"],
@@ -118,7 +118,7 @@
     ctx.fillStyle = INK; ctx.font = FONT(800, ctxFit(ctx, qt, W - 200, 30, FONT)); ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(qt, W / 2, qy + 41);
 
-    ctx.fillStyle = INK; ctx.globalAlpha = .7; ctx.font = BODYFONT(800, 23); ctx.fillText("pastelpad.com", W / 2, H - 52); ctx.globalAlpha = 1;
+    ctx.fillStyle = INK; ctx.globalAlpha = .7; ctx.font = BODYFONT(800, 23); ctx.fillText("pastelpad.com", W / 2, qy + 78 + (H - 28 - qy - 78) / 2 + 3); ctx.globalAlpha = 1;
   }
   // biggest font size (down from "start") that lets one line of text fit a width
   function ctxFit(ctx, text, maxW, start, font = BODYFONT) {
