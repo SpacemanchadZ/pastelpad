@@ -26,8 +26,8 @@
       desc: "Golden light, rolling waves and a roller-disco groove. Turn it up when you need energy." },
     { id: "cafe", name: "Doodle Café", track: "cafe", amb: "cafe", tags: ["Jazz", "Daytime", "Moderate"],
       desc: "Clinking cups, string lights and friendly chatter. Easy café jazz for getting things done." },
-    { id: "fireside", name: "Fireside Sketches", track: "fireside", amb: "fire", tags: ["Piano", "Night", "Calm"],
-      desc: "A crackling fire, snow drifting past the window and a hot cup of coffee. Settle into the armchair with a slow, thoughtful piano." },
+    { id: "fireside", name: "Fireside Sketches", track: "fireside", amb: "fire", tags: ["Christmas piano", "Night", "Cozy"],
+      desc: "A crackling fire, a twinkling Christmas tree and snow drifting past the window. Settle into the armchair while a piano plays Silent Night, The First Noel and O Holy Night." },
   ];
   const TAG_ICONS = [
     '<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="16" r="2.6"/></svg>',

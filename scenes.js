@@ -390,7 +390,7 @@ window.PP_SCENES = (() => {
   };
 
   /* =====================================================
-     FIRESIDE SKETCHES — snowy night, warm fire, coffee
+     FIRESIDE SKETCHES — snowy Christmas night, warm fire, coffee
      ===================================================== */
   const W6 = { x: 520, y: 150, w: 270, h: 330 };
   function frame6(ctx) {
@@ -405,6 +405,113 @@ window.PP_SCENES = (() => {
       [[30, 4, 18], [80, 8, 24], [140, 5, 20], [195, 9, 25], [245, 4, 18]].forEach(([dx, dy, r]) => fill(ctx, () => ctx.arc(W6.x + dx, W6.y + W6.h - dy, r, Math.PI, 0), "#f4f6ff"));
       [[40, 10], [100, 13], [170, 11], [230, 12]].forEach(([dx, r]) => fill(ctx, () => ctx.arc(W6.x + dx, W6.y + W6.h * .45 + 1, r, Math.PI, 0), "#eef1ff"));
     });
+  }
+
+  /* ---------- Christmas: tree, mantel garland, stockings, wreath ---------- */
+  const TREE = { cx: 250, top: 330, tiers: 5, gap: 95, h: 175 };
+  const tierHW = (i) => 70 + i * 36;
+  const LIGHTS6 = (() => {
+    const out = [], cols = ["#ff5a6a", "#ffd36b", "#7fe0a0", "#7fb2ff", "#ff9ad5"];
+    for (let i = 0; i < TREE.tiers; i++) {
+      const top = TREE.top + i * TREE.gap, bot = top + TREE.h, n = 6 + i * 2;
+      for (let k = 0; k < n; k++) {
+        const fy = .35 + R(i * 31 + k) * .6, y = top + (bot - top) * fy, hw = tierHW(i) * fy * .85;
+        out.push([TREE.cx - hw + R(i * 17 + k * 3) * hw * 2, y, cols[(i + k) % 5], R(i * 7 + k) * TAU]);
+      }
+    }
+    for (let x = 892; x <= 1470; x += 34) { const f = ((x - 880) / 148) % 1; out.push([x, 322 + 24 * Math.sin(Math.PI * f) + 4, cols[Math.round(x / 34) % 5], R(x) * TAU]); }
+    return out;
+  })();
+  function bauble(ctx, x, y, r, c) {
+    fill(ctx, () => ctx.arc(x, y, r, 0, TAU), rad(ctx, x - r * .35, y - r * .35, r * 1.6, [[0, "#ffffff"], [.25, c], [1, "rgba(0,0,0,.55)"]]));
+    fill(ctx, rr(ctx, x - r * .35, y - r - 5, r * .7, 6, 2), "#d9c48a");
+  }
+  function xmasBack(ctx) {
+    const { cx } = TREE;
+    // presents behind the tree's front
+    const gift = (x, y, w, h, c, rib) => {
+      fill(ctx, rr(ctx, x, y, w, h, 4), lin(ctx, x, 0, x + w, 0, [[0, c], [1, "rgba(0,0,0,.25)"]]));
+      fill(ctx, rr(ctx, x, y, w, h, 4), lin(ctx, x, 0, x + w, 0, [[0, c], [.7, c], [1, "rgba(60,20,30,.9)"]]));
+      ctx.fillStyle = rib; ctx.fillRect(x + w / 2 - 5, y, 10, h); ctx.fillRect(x, y + h * .35, w, 9);
+      fill(ctx, () => { ctx.ellipse(x + w / 2 - 11, y - 4, 12, 7, -.5, 0, TAU); ctx.ellipse(x + w / 2 + 11, y - 4, 12, 7, .5, 0, TAU); }, rib);
+    };
+    // trunk + skirt
+    fill(ctx, rr(ctx, cx - 22, 860, 44, 48, 6), "#5a3426");
+    fill(ctx, () => ctx.ellipse(cx, 912, 200, 28, 0, 0, TAU), lin(ctx, 0, 884, 0, 940, [[0, "#b8344a"], [1, "#7e1f33"]]));
+    ctx.strokeStyle = "#f4ede6"; ctx.lineWidth = 7; ctx.beginPath(); ctx.ellipse(cx, 912, 200, 28, 0, 0, Math.PI); ctx.stroke();
+    // tiers, bottom first so the upper ones overlap
+    for (let i = TREE.tiers - 1; i >= 0; i--) {
+      const top = TREE.top + i * TREE.gap, bot = top + TREE.h, hw = tierHW(i);
+      fill(ctx, () => {
+        ctx.moveTo(cx, top - 10); ctx.quadraticCurveTo(cx - hw * .45, top + TREE.h * .45, cx - hw, bot);
+        const sc = 5 + i; for (let k = 0; k < sc; k++) { const x0 = cx - hw + (2 * hw / sc) * k, x1 = x0 + 2 * hw / sc; ctx.quadraticCurveTo((x0 + x1) / 2, bot + 16, x1, bot); }
+        ctx.quadraticCurveTo(cx + hw * .45, top + TREE.h * .45, cx, top - 10); ctx.closePath();
+      }, lin(ctx, cx - hw, 0, cx + hw, 0, [[0, "#173f2c"], [.45, "#2f7d55"], [.6, "#2a6f4b"], [1, "#143826"]]));
+      // needles
+      ctx.strokeStyle = "rgba(160,230,180,.18)"; ctx.lineWidth = 2;
+      for (let k = 0; k < 30 + i * 8; k++) {
+        const fy = .2 + R(i * 97 + k) * .8, y = top + TREE.h * fy, w = hw * fy * .95, x = cx - w + R(i * 53 + k * 7) * w * 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (x < cx ? -9 : 9), y + 8); ctx.stroke();
+      }
+      // gold bead garland swag across the tier
+      if (i > 0) {
+        ctx.fillStyle = "#f0cf6a";
+        for (let k = 0; k <= 26; k++) { const f = k / 26, x = cx - hw * .82 + hw * 1.64 * f, y = bot - 46 + Math.sin(f * Math.PI) * 26 - f * 22; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, TAU); ctx.fill(); }
+      }
+    }
+    // baubles
+    const cols = ["#d8344f", "#e8b53c", "#4f7fd6", "#e978b8", "#c9d3e6"];
+    for (let i = 0; i < TREE.tiers; i++) {
+      const top = TREE.top + i * TREE.gap, n = 2 + i;
+      for (let k = 0; k < n; k++) {
+        const fy = .55 + R(i * 41 + k * 5) * .4, y = top + TREE.h * fy, w = tierHW(i) * fy * .78;
+        bauble(ctx, cx - w + (2 * w) * ((k + .5) / n) + (R(i + k * 13) - .5) * 20, y, 11 + R(i * 3 + k) * 5, cols[(i * 2 + k) % 5]);
+      }
+    }
+    // presents in front of the skirt
+    gift(80, 846, 96, 62, "#c23a52", "#f2d27a"); gift(318, 858, 84, 52, "#4f7fd6", "#ffffff"); gift(158, 884, 70, 40, "#e8b53c", "#c23a52"); gift(380, 896, 60, 34, "#5fa27a", "#ffe2ef");
+
+    // mantel garland (on the front edge of the mantel shelf)
+    for (let x = 880; x <= 1484; x += 9) {
+      const f = ((x - 880) / 148) % 1, y = 320 + 24 * Math.sin(Math.PI * f);
+      fill(ctx, () => ctx.arc(x, y, 15 + R(x) * 6, 0, TAU), ["#1d4a33", "#245a3e", "#2f6e4c"][Math.floor(R(x * 3) * 3)]);
+    }
+    for (let x = 884; x <= 1480; x += 23) { const f = ((x - 880) / 148) % 1, y = 320 + 24 * Math.sin(Math.PI * f) + (R(x) - .5) * 14; fill(ctx, () => ctx.arc(x, y, 4, 0, TAU), "#d8344f"); }
+    [880, 1028, 1176, 1324, 1472].forEach((x) => { // bows where the swags meet
+      fill(ctx, () => { ctx.ellipse(x - 13, 316, 14, 9, -.4, 0, TAU); ctx.ellipse(x + 13, 316, 14, 9, .4, 0, TAU); }, "#c62f48");
+      fill(ctx, () => { ctx.moveTo(x - 3, 320); ctx.lineTo(x - 14, 352); ctx.lineTo(x - 4, 348); ctx.closePath(); ctx.moveTo(x + 3, 320); ctx.lineTo(x + 14, 352); ctx.lineTo(x + 4, 348); ctx.closePath(); }, "#a8243b");
+      fill(ctx, () => ctx.arc(x, 318, 6, 0, TAU), "#e0485f");
+    });
+    // stockings
+    [[1010, "#c62f48", "#f4ede6"], [1180, "#2f7d55", "#f4ede6"], [1350, "#c62f48", "#f4ede6"]].forEach(([x, c, cuff]) => {
+      fill(ctx, () => { ctx.moveTo(x - 24, 360); ctx.lineTo(x - 24, 440); ctx.quadraticCurveTo(x - 24, 470, x + 6, 470); ctx.lineTo(x + 34, 470); ctx.quadraticCurveTo(x + 50, 470, x + 50, 452); ctx.quadraticCurveTo(x + 50, 436, x + 30, 434); ctx.lineTo(x + 24, 434); ctx.lineTo(x + 24, 360); ctx.closePath(); },
+        lin(ctx, x - 24, 0, x + 50, 0, [[0, c], [1, "rgba(40,10,20,.9)"]]));
+      fill(ctx, () => { ctx.moveTo(x - 24, 360); ctx.lineTo(x - 24, 440); ctx.quadraticCurveTo(x - 24, 470, x + 6, 470); ctx.lineTo(x + 34, 470); ctx.quadraticCurveTo(x + 50, 470, x + 50, 452); ctx.quadraticCurveTo(x + 50, 436, x + 30, 434); ctx.lineTo(x + 24, 434); ctx.lineTo(x + 24, 360); ctx.closePath(); },
+        lin(ctx, x - 24, 0, x + 50, 0, [[0, c], [.6, c], [1, "rgba(40,10,20,.6)"]]));
+      fill(ctx, rr(ctx, x - 30, 338, 60, 26, 8), lin(ctx, 0, 338, 0, 364, [[0, "#ffffff"], [1, cuff === "#f4ede6" ? "#ddd3ca" : cuff]]));
+      ctx.strokeStyle = "#7b5b44"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 324); ctx.lineTo(x, 338); ctx.stroke();
+    });
+    // wreath over the window
+    const wx = 655, wy = 72;
+    for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; fill(ctx, () => ctx.arc(wx + Math.cos(a) * 42, wy + Math.sin(a) * 42, 15 + R(k + 900) * 5, 0, TAU), ["#1d4a33", "#245a3e", "#2f6e4c"][k % 3]); }
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU + .2; fill(ctx, () => ctx.arc(wx + Math.cos(a) * (38 + R(k) * 10), wy + Math.sin(a) * (38 + R(k) * 10), 5, 0, TAU), "#d8344f"); }
+    fill(ctx, () => { ctx.ellipse(wx - 18, wy + 44, 19, 11, -.4, 0, TAU); ctx.ellipse(wx + 18, wy + 44, 19, 11, .4, 0, TAU); }, "#c62f48");
+    fill(ctx, () => { ctx.moveTo(wx - 4, wy + 48); ctx.lineTo(wx - 18, wy + 92); ctx.lineTo(wx - 6, wy + 86); ctx.closePath(); ctx.moveTo(wx + 4, wy + 48); ctx.lineTo(wx + 18, wy + 92); ctx.lineTo(wx + 6, wy + 86); ctx.closePath(); }, "#a8243b");
+    fill(ctx, () => ctx.arc(wx, wy + 46, 8, 0, TAU), "#e0485f");
+  }
+  function star(ctx, x, y, r) {
+    fill(ctx, () => { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? r * .45 : r; k ? ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2) : ctx.moveTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.closePath(); },
+      rad(ctx, x - r * .2, y - r * .3, r * 1.3, [[0, "#fffbe0"], [.5, "#ffd86b"], [1, "#e0a530"]]));
+  }
+  function xmasLights(ctx, t) {
+    LIGHTS6.forEach(([x, y, c, ph], k) => {
+      const on = .5 + .5 * Math.sin(t * (1.6 + (k % 3) * .5) + ph);
+      glow(ctx, x, y, 26, c, .25 + .45 * on);
+      ctx.globalAlpha = .55 + .45 * on; fill(ctx, () => ctx.arc(x, y, 4.5, 0, TAU), c); ctx.globalAlpha = 1;
+      fill(ctx, () => ctx.arc(x - 1.2, y - 1.4, 1.6, 0, TAU), "rgba(255,255,255,.8)");
+    });
+    glow(ctx, TREE.cx, TREE.top - 18, 110, "rgba(255,220,130,.9)", .45 + .15 * Math.sin(t * 2.2));
+    star(ctx, TREE.cx, TREE.top - 18, 34);
   }
   const fireside = {
     tint: "rgba(255,150,90,.32)",
@@ -450,6 +557,7 @@ window.PP_SCENES = (() => {
       // rug + armchair
       blur(ctx, 1, () => fill(ctx, () => ctx.ellipse(800, 960, 640, 92, 0, 0, TAU), rad(ctx, 800, 960, 640, [[0, "#9a5a6a"], [1, "#6e3d4c"]])));
       fill(ctx, rr(ctx, 470, 520, 440, 390, 80), lin(ctx, 470, 520, 910, 900, [[0, "#9a7397"], [1, "#6a4b6a"]]));
+      xmasBack(ctx);
     },
     bakeFront(ctx) {
       fill(ctx, rr(ctx, 450, 812, 480, 120, 30), lin(ctx, 0, 812, 0, 932, [[0, "#8a6588"], [1, "#5e425e"]]));
@@ -489,6 +597,7 @@ window.PP_SCENES = (() => {
       ctx.fillRect(W6.x, W6.y + W6.h - 90, W6.w, 90);
       ctx.restore();
       frame6(ctx);
+      xmasLights(ctx, t);
       // fire
       const fl = .85 + .15 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
       ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.filter = "blur(2px)";

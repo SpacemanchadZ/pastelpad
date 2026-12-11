@@ -39,7 +39,7 @@
       mel: scaleNotes(0, MAJ, 72, 88), lead: "guitarLead", comp: "rhodes", bass: "round", bassTone: "string", pad: false, crackle: true,
       drums: { k: "x.........x.o...", s: "....r.......r...", h: "x.o.x.o.x.o.x.oo", sh: "" },
       cover: ["#1a1e46", "#8fb2ff", "#e2d6ff"] },
-    { id: "fireside", title: "Fireside Sketches", sub: "slow piano & strings", bpm: 66, swing: 0,
+    { id: "fireside", title: "Fireside Carols", sub: "Christmas piano", bpm: 66, swing: 0,
       chords: [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]], roots: [45, 41, 48, 43], // Am - F - C - G
       mel: scaleNotes(9, MIN, 69, 88), lead: "piano", comp: "pianoArp", bass: "none", bassTone: "soft", pad: true,
       drums: { k: "................", s: "", h: "", sh: "" },
@@ -58,14 +58,28 @@
     cotton:   { file: "music/atlasaudio-ambient-piano-580084.mp3", song: "Ambient Piano", artist: "AtlasAudio", bpm: 66 },
     sunset:   { file: "music/monume-disco-funk-556485.mp3", song: "Disco Funk", artist: "Monume", bpm: 116 },
     cafe:     { file: "music/atlasaudio-coffee-jazz-617555.mp3", song: "Coffee Jazz", artist: "AtlasAudio", bpm: 100 },
-    fireside: { file: "music/leberch-piano-calm-525211.mp3", song: "Piano Calm", artist: "leberch", bpm: 68 },
+    fireside: { file: "music/clavier-music-silent-night-christmas-piano-218369.mp3", song: "Silent Night", artist: "Clavier-Music", bpm: 68 },
   };
+  // Rooms with a playlist play these in turn instead of looping one song
+  const PLAYLISTS = {
+    fireside: [
+      { file: "music/clavier-music-silent-night-christmas-piano-218369.mp3", song: "Silent Night" },
+      { file: "music/clavier-music-the-first-noel-piano-218357.mp3", song: "The First Noel" },
+      { file: "music/clavier-music-o-holy-night-gentle-christmas-piano-melodie-250841.mp3", song: "O Holy Night" },
+    ],
+  };
+  const plPos = {};
   const hasFile = {};
   Object.entries(REAL).forEach(([id, r]) => {
     fetch(r.file, { method: "HEAD" }).then((res) => { hasFile[id] = res.ok; if (T && T.id === id) paint(); }).catch(() => { hasFile[id] = false; });
   });
   const useFile = () => !!(REAL[T.id] && hasFile[T.id]);
   const audioEl = new Audio(); audioEl.loop = true; audioEl.preload = "none";
+  audioEl.addEventListener("ended", () => {
+    const list = PLAYLISTS[T.id]; if (!list || !playing) return;
+    const i = plPos[T.id] = ((plPos[T.id] || 0) + 1) % list.length;
+    Object.assign(REAL[T.id], list[i]); audioEl.src = list[i].file; audioEl.play().catch(() => {}); paint();
+  });
   let mediaSrc = null;
 
   const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -428,6 +442,7 @@
   function startSource() {
     clearInterval(timer); stopCrackle();
     if (useFile()) {
+      audioEl.loop = !PLAYLISTS[T.id];
       const src = REAL[T.id].file;
       if (!audioEl.src.endsWith(src)) { audioEl.src = src; }
       audioEl.currentTime = 0; audioEl.play().catch(() => {});
