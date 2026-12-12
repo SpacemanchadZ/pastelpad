@@ -143,11 +143,11 @@ float gNoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
   return mix(mix(mix(gHash(i), gHash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(gHash(i + vec3(0.0, 1.0, 0.0)), gHash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
              mix(mix(gHash(i + vec3(0.0, 0.0, 1.0)), gHash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(gHash(i + vec3(0.0, 1.0, 1.0)), gHash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-float gFade = smoothstep(60.0, 5.0, length(vViewPosition));
-float gH = gNoise(vGrainPos * 7.0) * 0.55 + gNoise(vGrainPos * 23.0) * 0.3 + gNoise(vGrainPos * 61.0) * 0.15;
-roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35 * gFade, 0.1, 1.0);`)
+float gFade = smoothstep(34.0, 4.0, length(vViewPosition));
+float gH = gNoise(vGrainPos * 6.0) * 0.65 + gNoise(vGrainPos * 17.0) * 0.35;
+roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.25 * gFade, 0.1, 1.0);`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-{ vec3 gSx = normalize(dFdx(-vViewPosition)), gSy = normalize(dFdy(-vViewPosition)); vec2 gD = vec2(dFdx(gH), dFdy(gH)) * 5.0 * gFade;
+{ vec3 gSx = normalize(dFdx(-vViewPosition)), gSy = normalize(dFdy(-vViewPosition)); vec2 gD = vec2(dFdx(gH), dFdy(gH)) * 2.6 * gFade;
   vec3 gR1 = cross(gSy, normal), gR2 = cross(normal, gSx); float gDet = dot(gSx, gR1);
   normal = normalize(abs(gDet) * normal - sign(gDet) * (gD.x * gR1 + gD.y * gR2)); }`);
   };
@@ -308,10 +308,10 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
     const g = rng(77);
     cloths = {
       knit: mk(10, 8, (x) => {            // rows of V-shaped stitches
-        x.fillStyle = "#d6d6d6"; x.fillRect(0, 0, 128, 128); x.lineCap = x.lineJoin = "round";
+        x.fillStyle = "#eeeeee"; x.fillRect(0, 0, 128, 128); x.lineCap = x.lineJoin = "round";
         for (let r = -1; r < 8; r++) for (let c = 0; c < 8; c++) {
           const a = c * 16, b = r * 16;
-          x.strokeStyle = "rgba(0,0,0,.4)"; x.lineWidth = 7; x.beginPath(); x.moveTo(a + 1, b + 5); x.lineTo(a + 8, b + 19); x.lineTo(a + 15, b + 5); x.stroke();
+          x.strokeStyle = "rgba(0,0,0,.16)"; x.lineWidth = 7; x.beginPath(); x.moveTo(a + 1, b + 5); x.lineTo(a + 8, b + 19); x.lineTo(a + 15, b + 5); x.stroke();
           x.strokeStyle = "#ffffff"; x.lineWidth = 4.5; x.beginPath(); x.moveTo(a + 2, b + 3); x.lineTo(a + 8, b + 15); x.lineTo(a + 14, b + 3); x.stroke();
         }
       }),
@@ -322,7 +322,7 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
     };
     return cloths;
   }
-  const CLOTH_OF = { hoodie: ["weave", 0.95, 0.5, 0.025], tee: ["weave", 0.9, 0.35, 0.012], jacket: [null, 0.42, 0, 0], sweater: ["knit", 1, 1.5, 0.05], fleece: ["fuzz", 1, 1.6, 0.085] };   // pattern, roughness, bump, fuzz length
+  const CLOTH_OF = { hoodie: ["weave", 0.95, 0.5, 0], tee: ["weave", 0.9, 0.35, 0], jacket: [null, 0.42, 0, 0], sweater: ["knit", 1, 1.3, 0.03], fleece: ["knit", 1, 1.0, 0.05] };   // pattern, roughness, bump, fuzz length
   const PANTS = ["#5b6bd6", "#3c3558", "#ff8fb8", "#7fd69a", "#ffc978", "#b79cff", "#f4f1ff", "#ff7b6b"], SHOES = ["#ffffff", "#ffffff", "#ffe26e", "#ffb3d1", "#a8dcff", "#d2bfff", "#ffffff"];
   function makeChar(size = 1, pet = false) {
     const F = fabrics();
@@ -336,7 +336,7 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
     const cloth = soft("#ffb7d5", { map: F.knit, bumpMap: F.knit, bumpScale: 1.5, roughness: 1, sheen: 0.8 }), sleeve = soft("#ffb7d5", { map: F.knit, bumpMap: F.knit, bumpScale: 1.5, roughness: 1, sheen: 0.8 });
     const trim = soft("#ffb7d5", { map: F.rib, bumpMap: F.rib, bumpScale: 2, roughness: 1, sheen: 0.6 }), skin = soft("#ffe1c4", { roughness: 0.55 });
     const pants = soft(PANTS[0], { map: F.weave, bumpMap: F.weave, bumpScale: 0.6, sheen: 0.4 }), shoeMat = soft("#ffffff", { roughness: 0.4 }), sole = soft("#ffffff", { roughness: 0.65 });
-    const ball = new T.SphereGeometry(1, 28, 20), limb = (r, l) => new T.CapsuleGeometry(r, l, 8, 16), arms = [], legs = [], fuzz = [];
+    const ball = new T.SphereGeometry(1, 28, 20), limb = (r, l) => new T.CapsuleGeometry(r, l, 8, 16), arms = [], legs = [], fuzz = []; let collar = null;
     const LAYERS = touchy ? 0 : size >= 1 ? 8 : 5;
     const layerMats = Array.from({ length: LAYERS }, (_, k) => { const m = new T.MeshStandardMaterial({ alphaMap: F.strands, alphaTest: 0.12 + 0.74 * (k + 1) / LAYERS, roughness: 1 }); m.color = cloth.color; stds.add(m); return m; });
     const fluffy = (m, rx, ry, rz) => { layerMats.forEach((lm, k) => { const sh = new T.Mesh(m.geometry, lm); m.add(sh); fuzz.push({ sh, t: (k + 1) / LAYERS, rx, ry, rz }); }); return m; };
@@ -344,25 +344,26 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
       [-1, 1].forEach((s) => { const leg = new T.Group(); leg.position.set(s * 0.42, 0.2, 0); bob.add(leg); part(ball, sole, leg, 0, 0, 0.1, 0.3, 0.2, 0.36); legs.push(leg); });
     } else {
       [-1, 1].forEach((s) => {
-        const leg = new T.Group(); leg.position.set(s * 0.27, 0.95, 0); bob.add(leg);
+        const leg = new T.Group(); leg.position.set(s * 0.31, 0.95, 0); bob.add(leg);
         part(limb(0.175, 0.42), pants, leg, 0, -0.36, 0); part(ball, shoeMat, leg, 0, -0.74, 0.1, 0.22, 0.17, 0.36); part(ball, sole, leg, 0, -0.87, 0.1, 0.235, 0.07, 0.38);
         legs.push(leg);
       });
-      fluffy(part(ball, cloth, bob, 0, 1.38, 0, 0.72, 0.62, 0.47), 0.72, 0.62, 0.47);                                                   // body
-      part(new T.TorusGeometry(0.5, 0.1, 12, 32), trim, bob, 0, 0.98, 0, 1, 0.7, 1).rotation.x = Math.PI / 2;   // ribbed hem
+      fluffy(part(ball, cloth, bob, 0, 1.44, 0, 0.92, 0.78, 0.6), 0.92, 0.78, 0.6);                                                   // body
+      part(new T.TorusGeometry(0.62, 0.11, 12, 32), trim, bob, 0, 0.92, 0, 1, 0.68, 1).rotation.x = Math.PI / 2;
+      collar = part(new T.TorusGeometry(1, 0.26, 14, 36), trim, bob, 0, 2.06, 0); collar.rotation.x = Math.PI / 2;   // ribbed hem
       [-1, 1].forEach((s) => {
-        const arm = new T.Group(); arm.position.set(s * 0.76, 1.74, 0); bob.add(arm);
-        fluffy(part(limb(0.155, 0.48), sleeve, arm, 0, -0.36, 0), 0.155, 0.4, 0.155); part(new T.TorusGeometry(0.15, 0.055, 10, 20), trim, arm, 0, -0.66, 0).rotation.x = Math.PI / 2; part(ball, skin, arm, 0, -0.84, 0, 0.2, 0.2, 0.2);
+        const arm = new T.Group(); arm.position.set(s * 0.93, 1.86, 0); bob.add(arm);
+        fluffy(part(limb(0.175, 0.56), sleeve, arm, 0, -0.4, 0), 0.175, 0.46, 0.175); part(new T.TorusGeometry(0.17, 0.06, 10, 20), trim, arm, 0, -0.76, 0).rotation.x = Math.PI / 2; part(ball, skin, arm, 0, -0.95, 0, 0.21, 0.21, 0.21);
         arms.push(arm);
       });
     }
     const card = new T.Group(); card.position.set(0, pet ? 1.42 : 2.68, 0); bob.add(card);
     g.scale.setScalar(size);
-    return { g, face, bob, arms, legs, card, cloth, sleeve, trim, skin, pants, shoeMat, shadow, pet, fuzz, flip: 1, turn: 0, step: 0, dust: 0 };
+    return { g, face, bob, arms, legs, card, cloth, sleeve, trim, skin, pants, shoeMat, shadow, pet, fuzz, collar, flip: 1, turn: 0, step: 0, dust: 0 };
   }
   // Puffs a flat cut-out picture into a rounded shape: the further a point is from the outline, the further it bulges,
   // so heads come out domed and thin bits like hair and ears stay slim. Returns a front shell and a back shell.
-  function inflate(source, N) {
+  function inflate(source, N, crop) {
     const c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"); x.drawImage(source, 0, 0, N, N);
     const a = x.getImageData(0, 0, N, N).data, d = new Float32Array(N * N), BIG = 1e6;
     for (let k = 0; k < N * N; k++) d[k] = a[k * 4 + 3] > 110 ? BIG : 0;
@@ -370,18 +371,24 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (d[k]) d[k] = Math.min(d[k], get(i - 1, j) + 1, get(i, j - 1) + 1, get(i - 1, j - 1) + 1.414, get(i + 1, j - 1) + 1.414); }
     for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { const k = j * N + i; if (d[k]) d[k] = Math.min(d[k], get(i + 1, j) + 1, get(i, j + 1) + 1, get(i + 1, j + 1) + 1.414, get(i - 1, j + 1) + 1.414); }
     for (let pass = 0; pass < 2; pass++) { const o = d.slice(); for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; if (o[k]) d[k] = (o[k] * 4 + o[k - 1] + o[k + 1] + o[k - N] + o[k + N]) / 8; } }   // soften the steps
-    const R = N * 0.27, W = 2.7, pos = new Float32Array(N * N * 3), back = new Float32Array(N * N * 3), uv = new Float32Array(N * N * 2), idx = [], rev = [];
+    let cut = N, neck = N;
+    if (crop) {   // find the neck: the narrowest row in the lower half of the picture; everything below it is shoulders
+      const wide = (j) => { let n = 0; for (let i = 0; i < N; i++) if (d[j * N + i]) n++; return n; };
+      let best = N + 1; for (let j = Math.floor(N * 0.52); j < Math.floor(N * 0.94); j++) { const w = wide(j); if (w > 2 && w <= best * 1.04) { if (w < best) best = w; cut = j; neck = w; } }
+      cut = Math.min(N - 1, cut + Math.round(N * 0.03));
+    }
+    const R = N * 0.27, W = 2.7, flat = new Float32Array(N * N * 3), pos = new Float32Array(N * N * 3), back = new Float32Array(N * N * 3), uv = new Float32Array(N * N * 2), idx = [], rev = [];
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const k = j * N + i, t = Math.min(1, Math.max(0, d[k] - 0.5) / R), u = 1 - (1 - t) * (1 - t), h = 0.6 * (0.6 * u + 0.4 * Math.sqrt(u)) * Math.min(1, 0.35 + d[k] * 0.33);
-      pos[k * 3] = back[k * 3] = ((i + 0.5) / N - 0.5) * W; pos[k * 3 + 1] = back[k * 3 + 1] = (0.5 - (j + 0.5) / N) * W; pos[k * 3 + 2] = h; back[k * 3 + 2] = -h * 0.8;
+      pos[k * 3] = back[k * 3] = ((i + 0.5) / N - 0.5) * W; pos[k * 3 + 1] = back[k * 3 + 1] = (0.5 - (j + 0.5) / N) * W; pos[k * 3 + 2] = h; back[k * 3 + 2] = -h * 0.8; flat[k * 3] = pos[k * 3]; flat[k * 3 + 1] = pos[k * 3 + 1];
       uv[k * 2] = (i + 0.5) / N; uv[k * 2 + 1] = 1 - (j + 0.5) / N;
     }
-    for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) {
+    for (let j = 0; j < Math.min(N - 1, cut); j++) for (let i = 0; i < N - 1; i++) {
       const p = j * N + i, q = p + 1, r = p + N, s = r + 1; if (!(d[p] || d[q] || d[r] || d[s])) continue;
       idx.push(p, r, s, p, s, q); rev.push(p, s, r, p, q, s);
     }
     const shell = (pp, ii) => { const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.BufferAttribute(pp, 3)); geo.setAttribute("uv", new T.BufferAttribute(uv, 2)); geo.setIndex(ii); geo.computeVertexNormals(); return geo; };
-    return { front: shell(pos, idx), back: shell(back, rev) };
+    return { front: shell(pos, idx), back: shell(back, rev), mid: shell(flat, idx), cut: cut / N, neck: (neck / N) * W };
   }
   // the back of the head: the same outline, with the picture smeared into soft patches of its own colours
   function smear(source) {
@@ -396,10 +403,11 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
   function dress(ch, source, isCut, id = 0, meta = null, N = 64) {
     ch.card.children.forEach((m) => { m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); }); ch.card.clear();
     const front = new T.MeshStandardMaterial({ map: tex(source), alphaTest: 0.5, roughness: 0.58 });
-    let shells = null; try { shells = inflate(source, N); } catch {}
+    let shells = null; try { shells = inflate(source, N, isCut && !ch.pet); } catch {}
     if (shells) {
       const rear = new T.MeshStandardMaterial({ map: tex(smear(source)), alphaTest: 0.5, roughness: 0.7, side: T.DoubleSide });
-      const a = new T.Mesh(shells.front, front), b = new T.Mesh(shells.back, rear), mid = new T.Mesh(new T.PlaneGeometry(2.7, 2.7), rear);
+      const a = new T.Mesh(shells.front, front), b = new T.Mesh(shells.back, rear), mid = new T.Mesh(shells.mid, rear);
+      if (!ch.pet) { ch.card.position.y = 2.02 - 1.35 + shells.cut * 2.7; const r = Math.min(0.62, Math.max(0.3, shells.neck / 2 + 0.06)); ch.collar.scale.set(r, r * 0.74, r); ch.collar.visible = shells.cut < 0.99; }
       a.castShadow = b.castShadow = true; a.userData.ao = b.userData.ao = true; ch.card.add(a, b, mid);
     } else { front.side = T.DoubleSide; const flat = new T.Mesh(new T.PlaneGeometry(2.7, 2.7), front); flat.castShadow = true; ch.card.add(flat); }
     if (ch.pet) return;
@@ -716,7 +724,7 @@ roughnessFactor = clamp(roughnessFactor + (gNoise(vGrainPos * 1.9) - 0.5) * 0.35
         sh.uniforms.uWind = windT;
         sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWind; varying float vBlade;")
           .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBlade = uv.y;\n#ifdef USE_INSTANCING\nfloat gw = sin(uWind * 1.7 + instanceMatrix[3].x * 0.33 + instanceMatrix[3].z * 0.27) * 0.16 + sin(uWind * 3.3 + instanceMatrix[3].x * 1.3 - instanceMatrix[3].z * 0.9) * 0.05;\ntransformed.x += gw * uv.y * uv.y; transformed.z += gw * 0.6 * uv.y * uv.y;\n#endif");
-        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vBlade;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.1, vBlade);");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vBlade;").replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(0.55, 1.08, vBlade);").replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal); nonPerturbedNormal = normal;");
       };
       const COUNT = touchy ? 16000 : 64000, turf = new T.InstancedMesh(bg, gm, COUNT), tints = ["#86d08c", "#97dc98", "#74c283", "#a6e39c", "#b9e79a", "#8fd6a2"]; let n = 0;
       for (let i = 0; n < COUNT && i < COUNT * 3; i++) {
