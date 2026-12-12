@@ -355,8 +355,6 @@
     { k: "mem", icon: "🃏", name: "Matchmaker", desc: "Finish a game of Memory Match" },
     { k: "scr", icon: "🧩", name: "Puzzler", desc: "Solve a Scramble puzzle" },
     { k: "doop5", icon: "🐾", name: "Doopie Whisperer", desc: "Get 5 in a row in Name That Doopie" },
-    { k: "tour", icon: "🗺️", name: "Island Tour", desc: "Visit all 5 places in Pastel World" },
-    { k: "stars", icon: "⭐", name: "Star Catcher", desc: "Find all 12 stars in Pastel World" },
     { k: "day3", icon: "🔥", name: "3-Day Streak", desc: "Check the Doodle of the Day 3 days in a row", goal: 3, count: () => streakNow() },
     { k: "day7", icon: "⚡", name: "7-Day Streak", desc: "7 days in a row", goal: 7, count: () => streakNow() },
     { k: "day30", icon: "👑", name: "30-Day Streak", desc: "30 days in a row", goal: 30, count: () => streakNow() },

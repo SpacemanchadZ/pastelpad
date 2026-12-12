@@ -400,6 +400,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .doodle-card { background: var(--p-sky); justify-items: stretch; }
 .doodle-frame { border: 3px solid var(--outline); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 4px 4px 0 var(--shadow); }
 .doodle-frame img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; color: transparent; background: var(--p-lilac); }
+.doodle-frame canvas { display: block; width: 100%; height: auto; max-height: none; border-radius: 0; image-rendering: pixelated; }
+.pixel-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .doodle-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .doodle-actions .btn { flex: 1 1 160px; }
 
